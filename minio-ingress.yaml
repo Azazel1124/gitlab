@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: minio-console-ingress
+spec:
+  ingressClassName: traefik   # Правильно для k3s
+  rules:
+  - host: minio.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: minio          # Имя твоего Service
+            port:
+              number: 9001       # Порт консоли

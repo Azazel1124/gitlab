@@ -1,0 +1,66 @@
+# gitlab-runner-values.yaml
+
+gitlabUrl: "http://gitlab-webservice-default:8080/"
+
+# ←←←← ВСТАВЬ СЮДА СВОЙ REGISTRATION TOKEN ИЗ ШАГА 1
+runnerRegistrationToken: "glrt-Vy8hAGEG48SjnYHwgpjjqW86MQpwOjEKdDozCnU6MQ8.01.171sxbqsn"   # ← Обязательно!
+
+runners:
+  namespace: "default"                  # Job-поды в default
+  image: "alpine:3.20"                  # Сверхлёгкий образ (~5 MB), стартует мгновенно
+  pullPolicy: "IfNotPresent"
+  privileged: false                     # Безопасно и достаточно
+
+  # Минимальные ресурсы — чтобы под точно стартанул даже на загруженной VM
+  resources:
+    limits:
+      cpu: "500m"
+      memory: "1Gi"
+    requests:
+      cpu: "200m"
+      memory: "512Mi"
+
+  config: |
+    concurrent = 10
+    check_interval = 3
+    log_level = "info"
+
+    [session_server]
+      listen_address = ":8093"
+      session_timeout = 1800
+
+    [[runners]]
+      name = "my-kubernetes-runner"
+      url = "http://gitlab-webservice-default:8080/"
+      executor = "kubernetes"
+      limit = 5
+      output_limit = 8192
+
+      [runners.kubernetes]
+        namespace = "default"
+        image = "alpine:3.20"
+        privileged = false
+        pull_policy = "if-not-present"
+        insecure = false
+        namespace_overwrite_allowed = ".*"
+        pod_labels = { "app" = "gitlab-runner-job" }
+        poll_timeout = 180
+
+      [runners.cache]
+        Type = "s3"
+        Shared = true
+        [runners.cache.s3]
+          ServerAddress = "http://minio:9000"
+          AccessKey = "Admin123"
+          SecretKey = "Admin123"
+          BucketName = "gitlab-runner-cache"
+          BucketLocation = "us-east-1"
+          Insecure = true
+
+# RBAC с полными правами — теперь точно создаёт job-поды
+rbac:
+  create: true
+  clusterWideAccess: true
+
+serviceAccount:
+  create: true

@@ -1,0 +1,9 @@
+master:
+  persistence:
+    enabled: true
+    existingClaim: gitlab-redis  # Твой Bound PVC
+    storageClass: ""             # Отключаем создание нового
+    size: 2Gi                    # Не важно, использует существующий
+
+sentinel:
+  enabled: false  # Если не нужен HA

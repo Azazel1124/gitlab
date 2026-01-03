@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: minio-data
+spec:
+  storageClassName: nfs-local       # Обязательно указываем твой StorageClass
+  accessModes:
+    - ReadWriteMany                # RWX — MinIO в standalone ок
+  resources:
+    requests:
+      storage: 25Gi                  # Основное хранилище для бэкапов, artifacts, LFS
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gitlab-gitaly
+spec:
+  storageClassName: nfs-local
+  accessModes:
+    - ReadWriteMany                # Обязательно RWX для Gitaly
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gitlab-postgresql
+spec:
+  storageClassName: nfs-local
+  accessModes:
+    - ReadWriteOnce                # БД обычно RWO достаточно
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gitlab-redis
+spec:
+  storageClassName: nfs-local
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gitlab-shared
+spec:
+  storageClassName: nfs-local
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 8Gi                   # Registry, uploads, если не через MinI

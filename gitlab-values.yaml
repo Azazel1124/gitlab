@@ -1,0 +1,100 @@
+cert-manager:
+  install: false
+  enabled: false
+
+postgresql:
+  install: false
+
+redis:
+  install: true  # ← включаем встроенный Redis (проще и без ошибок)
+
+prometheus:
+  install: false
+
+nginx-ingress:
+  enabled: false
+
+gitlab-runner:
+  install: false
+
+global:
+  minio:
+    enabled: false
+    edition: ce
+
+  psql:
+    host: postgres-np
+    port: 5432
+    database: gitlab
+    username: Admin123
+    password:
+      secret: postgres-secret
+      key: POSTGRES_PASSWORD
+
+  ingress:
+    enabled: true
+    configureCertmanager: false
+    class: traefik
+    tls:
+      enabled: false
+
+  hosts:
+    domain: gitlab.local
+    https: false
+
+  appConfig:
+    object_store:
+      enabled: true
+      connection:
+        secret: minio-credentials
+        key: connection
+
+    lfs:
+      enabled: true
+      bucket: gitlab-lfs
+      # connection удалён — использует глобальный
+
+    artifacts:
+      enabled: true
+      bucket: gitlab-artifacts
+      # connection удалён
+
+    uploads:
+      enabled: true
+      bucket: gitlab-uploads
+      # connection удалён
+
+    packages:
+      enabled: true
+      bucket: gitlab-packages
+      # connection удалён
+
+    backups:
+      bucket: gitlab-backups
+      tmpBucket: gitlab-tmp
+      objectStorage:
+        config:
+          secret: minio-credentials
+          key: connection
+
+  kas:
+    enabled: true
+
+  aiGateway:
+    enabled: false
+
+  suggestedReviewers:
+    enabled: false
+
+gitlab:
+  gitaly:
+    persistence:
+      storageClass: nfs-local
+      size: 45Gi
+
+  toolbox:
+    backups:
+      objectStorage:
+        config:
+          secret: minio-credentials
+          key: connection
